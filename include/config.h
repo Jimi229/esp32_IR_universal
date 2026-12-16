@@ -16,11 +16,14 @@
 #define LED_IR_FLASH_MS  640UL // 发送红外后快闪时长
 
 // ===== WiFi =====
-#define WIFI_SSID   "Froad"
-#define WIFI_PASS   "Froad@520"
+// SSID/密码存在 NVS（命名空间 wifi），通过网页 /wifi 配置，固件里不再写死
+#define WIFI_CRED_MAX            5
 // 0.25dBm/step → 78 = 19.5dBm（C3 陶瓷天线穿墙弱，必须开满）
-#define WIFI_TX_POWER_RAW       78
-#define WIFI_RETRY_INTERVAL_MS  15000UL
+#define WIFI_TX_POWER_RAW        78
+// 单个网络尝试超时；连不上就换下一组
+#define WIFI_CONNECT_TIMEOUT_MS  8000UL
+// 两次尝试之间的间隔
+#define WIFI_RETRY_INTERVAL_MS   5000UL
 
 // ===== NTP 对时（用于日志时间戳）=====
 #define NTP_SERVER1 "ntp.aliyun.com"
@@ -41,8 +44,12 @@
 // 学习结果的载波频率，接收头都是 38kHz，rawbuf 不带频率信息
 #define IR_LEARN_FREQ_KHZ   38
 
-// ===== 按键存储 =====
-#define IR_BTN_MAX       20
+// ===== 设备与按键存储 =====
+// 一个设备 = 一个遥控器（电视/空调/风扇…），每个设备有自己的键位布局
+#define IR_DEV_MAX       8
+#define IR_DEV_NAME_MAX  16
+// 全部设备共用这个按键总数上限；电视类布局本身就有 25 个键位，别调太小
+#define IR_BTN_MAX       40
 #define IR_BTN_NAME_MAX  20
 
 // ===== 空调内置预设 =====
@@ -55,3 +62,7 @@
 // 用户名固定；密码首次启动写入 NVS，之后可在 /status 页面查看提示的默认值
 #define WEB_AUTH_USER      "admin"
 #define WEB_PASS_DEFAULT   "ir@2026"
+// 免密令牌：访问 /?k=<token> 后写 Cookie，之后免 Basic Auth，方便家人从桌面图标进入。
+// 首次启动写入 NVS，公网暴露前请通过 /token?new=<新令牌>（需管理员密码）更换，
+// 或修改此默认值后清除 NVS 重烧。令牌位数 >= 8。
+#define WEB_TOKEN_DEFAULT  "Ir9K2mQ7pL4xZ8wT"

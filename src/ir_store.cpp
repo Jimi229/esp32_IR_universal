@@ -55,7 +55,9 @@ bool irStoreLoadMeta(int i, IrButton* out) {
   }
 
   strlcpy(out->name, doc["n"] | "", sizeof(out->name));
+  strlcpy(out->slot, doc["s"] | "", sizeof(out->slot));
   out->kind = doc["k"] | 0;
+  out->dev = doc["d"] | 0;
   out->proto = doc["p"] | 0;
   out->code = doc["c"] | (uint64_t)0;
   out->bits = doc["b"] | 0;
@@ -92,7 +94,9 @@ static bool saveAt(int i, const IrButton* b) {
   char k[8];
   JsonDocument doc;
   doc["n"] = b->name;
+  doc["s"] = b->slot;
   doc["k"] = b->kind;
+  doc["d"] = b->dev;
   doc["p"] = b->proto;
   doc["c"] = b->code;
   doc["b"] = b->bits;
@@ -150,4 +154,41 @@ bool irStoreRemove(int i) {
   s_prefs.putInt("cnt", s_count);
   ESP_LOGI(TAG, "已删除按键 %d，剩余 %d 个", i, s_count);
   return true;
+}
+
+int irStoreCountDev(uint8_t dev) {
+  int n = 0;
+  for (int i = 0; i < s_count; i++) {
+    if (!irStoreLoadMeta(i, &s_scratch)) continue;
+    if (s_scratch.dev == dev) n++;
+  }
+  return n;
+}
+
+int irStoreFindSlot(uint8_t dev, const char* slot) {
+  if (slot == nullptr || slot[0] == '\0') return -1;
+  for (int i = 0; i < s_count; i++) {
+    if (!irStoreLoadMeta(i, &s_scratch)) continue;
+    if (s_scratch.dev == dev && strcmp(s_scratch.slot, slot) == 0) return i;
+  }
+  return -1;
+}
+
+void irStoreRemoveDev(uint8_t dev) {
+  // 从尾部往前删，前面项的下标不受影响
+  for (int i = s_count - 1; i >= 0; i--) {
+    if (!irStoreLoadMeta(i, &s_scratch)) continue;
+    if (s_scratch.dev == dev) irStoreRemove(i);
+  }
+}
+
+void irStoreShiftDev(uint8_t removed) {
+  for (int i = 0; i < s_count; i++) {
+    // 必须读全（含原始时序）：saveAt 会把 raw 一起重写，只读元信息会写回垃圾数据
+    if (!irStoreLoad(i, &s_scratch)) continue;
+    if (s_scratch.dev > removed) {
+      s_scratch.dev--;
+      saveAt(i, &s_scratch);
+    }
+  }
 }
