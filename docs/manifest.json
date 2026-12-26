@@ -1,0 +1,15 @@
+{
+  "name": "ESP32 IR Universal",
+  "version": "1.0.0",
+  "builds": [
+    {
+      "chipFamily": "ESP32-C3",
+      "parts": [
+        {
+          "path": "https://github.com/<用户名>/<仓库名>/releases/download/<tag>/merged-firmware.bin",
+          "offset": 0
+        }
+      ]
+    }
+  ]
+}
