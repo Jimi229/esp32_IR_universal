@@ -1,16 +1,18 @@
-name: Build & Merge Firmware
+name: Build ESP32 IR Universal
 
 on:
+  workflow_dispatch:
   push:
     branches: [ main, master ]
-  workflow_dispatch:
 
 jobs:
-  build-and-merge:
+  build:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+        with:
+          submodules: recursive
 
       - name: Set up Python
         uses: actions/setup-python@v5
@@ -18,41 +20,43 @@ jobs:
           python-version: '3.11'
 
       - name: Install PlatformIO
-        run: pip install platformio
+        run: |
+          pip install --upgrade platformio
+          pio --version
 
-      # 编译固件
-      - name: Build Firmware
+      - name: Install esptool
+        run: pip install "esptool<5"
+
+      - name: Show platformio.ini
+        run: |
+          echo "=== platformio.ini ==="
+          cat platformio.ini || true
+          echo "=== available envs ==="
+          pio project config --list | grep -E '^env:' || true
+
+      - name: Build firmware
         run: pio run -e esp32c3-supermini
 
-      # 查找并确认文件存在（部分文件可能不存在，提前检查）
-      - name: Verify Build Artifacts
+      - name: List build artifacts
         run: |
-          ls -la .pio/build/esp32c3-supermini/
-          echo "---"
-          for f in bootloader.bin partitions.bin boot_app0.bin firmware.bin; do
-            if [ -f ".pio/build/esp32c3-supermini/$f" ]; then
-              echo "OK: $f"
-            else
-              echo "MISSING: $f"
-            fi
-          done
+          echo "=== build dir ==="
+          ls -la .pio/build/esp32c3-supermini/ || true
 
-      # 合并固件（核心步骤）
-      - name: Merge Firmware
+      - name: Merge firmware
         run: |
           cd .pio/build/esp32c3-supermini
-          esptool.py --chip esp32c3 merge_bin \
-            -o merged-firmware.bin \
-            --flash_mode dio \
-            --flash_freq 40m \
-            --flash_size 4MB \
-            0x0 bootloader.bin \
-            0x8000 partitions.bin \
-            0xE000 boot_app0.bin \
-            0x10000 firmware.bin
+          ARGS="-o merged-firmware.bin --flash_mode dio --flash_freq 40m --flash_size 4MB"
+          ARGS="$ARGS 0x0 bootloader.bin 0x8000 partitions.bin"
+          if [ -f boot_app0.bin ]; then
+            ARGS="$ARGS 0xE000 boot_app0.bin"
+          elif [ -f ota_data_initial.bin ]; then
+            ARGS="$ARGS 0xE000 ota_data_initial.bin"
+          fi
+          ARGS="$ARGS 0x10000 firmware.bin"
+          python -m esptool --chip esp32c3 merge_bin $ARGS
+          ls -la merged-firmware.bin
 
-      # 上传合并固件
-      - name: Upload Merged Firmware
+      - name: Upload merged firmware
         uses: actions/upload-artifact@v4
         with:
           name: merged-firmware
