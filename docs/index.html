@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ESP32 IR Universal 网页烧录</title>
+  <script type="module" src="https://unpkg.com/esp-web-tools@10/dist/web/install-button.js?module"></script>
+</head>
+<body>
+  <h1>ESP32 IR Universal 固件烧录</h1>
+  <p>请使用<strong>桌面版 Chrome 或 Edge</strong>，通过 USB 连接开发板后点击按钮。</p>
+  <esp-web-install-button manifest="manifest.json">
+    <span slot="unsupported">浏览器不支持 Web Serial，请换用 Chrome/Edge。</span>
+  </esp-web-install-button>
+</body>
+</html>
