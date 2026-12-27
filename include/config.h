@@ -29,7 +29,8 @@
   #define LED_SLOW_MS      500
   #define LED_FAST_MS      80
   #define LED_IR_FLASH_MS  640UL
-
+#else
+  #error "Unsupported target: define pins for this chip family"
 #endif
 
 // ===== WiFi =====
