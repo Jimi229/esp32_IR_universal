@@ -1,6 +1,9 @@
 #pragma once
 
 // ===== 引脚 =====
+// 根据编译环境自动选择引脚
+#ifdef CONFIG_IDF_TARGET_ESP32C3
+  // ESP32-C3 SuperMini 原有定义
 // GPIO4：红外发射，8050 低边驱动（GPIO4→220Ω→基极，5V→47Ω→LED→集电极）
 #define PIN_IR_LED   4
 // GPIO5：红外接收头（TSOP38238 等 38kHz）OUT 脚，VCC→3V3，GND→GND，
@@ -14,6 +17,13 @@
 #define LED_SLOW_MS      500   // 慢闪半周期（断网指示，1 秒一个周期）
 #define LED_FAST_MS      80    // 快闪半周期（发送红外指示）
 #define LED_IR_FLASH_MS  640UL // 发送红外后快闪时长
+
+#elif defined(CONFIG_IDF_TARGET_ESP32)
+  // 标准 ESP32 定义
+#define PIN_IR_LED  18
+  #define PIN_IR_RECV  19
+  #define PIN_LED   2
+#endif
 
 // ===== WiFi =====
 // SSID/密码存在 NVS（命名空间 wifi），通过网页 /wifi 配置，固件里不再写死
