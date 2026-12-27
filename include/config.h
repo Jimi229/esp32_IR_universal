@@ -23,9 +23,9 @@
 #define PIN_IR_LED  18
 #define PIN_IR_RECV  19
 // ===== 板载 LED =====
-#define PIN_LED   2
-// 标准 ESP32 板载 LED 多为高电平点亮
-  #define LED_ACTIVE_HIGH  1
+#define PIN_LED   22
+// 精简ESP32 板载 LED 多为低电平点亮
+  #define LED_ACTIVE_HIGH  0
   #define LED_SLOW_MS      500
   #define LED_FAST_MS      80
   #define LED_IR_FLASH_MS  640UL
