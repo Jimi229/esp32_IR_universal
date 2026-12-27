@@ -18,6 +18,21 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - env: esp32c3-supermini
+            chip: esp32c3
+            bootloader_offset: 0x0
+            artifact_name: merged-firmware-c3
+            output_name: merged-firmware-c3.bin
+          - env: esp32dev
+            chip: esp32
+            bootloader_offset: 0x1000
+            artifact_name: merged-firmware-esp32
+            output_name: merged-firmware-esp32.bin
+
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -38,30 +53,30 @@ jobs:
         run: pip install "esptool<5"
 
       - name: Build firmware
-        run: pio run -e esp32c3-supermini
+        run: pio run -e ${{ matrix.env }}
 
       - name: List build artifacts
-        run: ls -la .pio/build/esp32c3-supermini/ || true
+        run: ls -la .pio/build/${{ matrix.env }}/ || true
 
       - name: Merge firmware
         run: |
-          cd .pio/build/esp32c3-supermini
-          ARGS="-o merged-firmware.bin --flash_mode dio --flash_freq 40m --flash_size 4MB"
-          ARGS="$ARGS 0x0 bootloader.bin 0x8000 partitions.bin"
+          cd .pio/build/${{ matrix.env }}
+          ARGS="-o ${{ matrix.output_name }} --flash_mode dio --flash_freq 40m --flash_size 4MB"
+          ARGS="$ARGS ${{ matrix.bootloader_offset }} bootloader.bin 0x8000 partitions.bin"
           if [ -f boot_app0.bin ]; then
             ARGS="$ARGS 0xE000 boot_app0.bin"
           elif [ -f ota_data_initial.bin ]; then
             ARGS="$ARGS 0xE000 ota_data_initial.bin"
           fi
           ARGS="$ARGS 0x10000 firmware.bin"
-          python -m esptool --chip esp32c3 merge_bin $ARGS
-          ls -la merged-firmware.bin
+          python -m esptool --chip ${{ matrix.chip }} merge_bin $ARGS
+          ls -la ${{ matrix.output_name }}
 
       - name: Upload merged firmware
         uses: actions/upload-artifact@v4
         with:
-          name: merged-firmware
-          path: .pio/build/esp32c3-supermini/merged-firmware.bin
+          name: ${{ matrix.artifact_name }}
+          path: .pio/build/${{ matrix.env }}/${{ matrix.output_name }}
           if-no-files-found: error
 
   release:
@@ -70,14 +85,13 @@ jobs:
     if: github.event_name == 'workflow_dispatch' || startsWith(github.ref, 'refs/tags/')
     runs-on: ubuntu-latest
     steps:
-      - name: Download firmware artifact
+      - name: Download all firmware artifacts
         uses: actions/download-artifact@v4
         with:
-          name: merged-firmware
           path: release-artifacts
 
       - name: List downloaded files
-        run: ls -la release-artifacts/
+        run: find release-artifacts -type f -name '*.bin' -ls
 
       - name: Publish Release
         uses: softprops/action-gh-release@v2
