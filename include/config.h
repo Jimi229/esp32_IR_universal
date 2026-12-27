@@ -21,8 +21,15 @@
 #elif defined(CONFIG_IDF_TARGET_ESP32)
   // 标准 ESP32 定义
 #define PIN_IR_LED  18
-  #define PIN_IR_RECV  19
-  #define PIN_LED   2
+#define PIN_IR_RECV  19
+// ===== 板载 LED =====
+#define PIN_LED   2
+// 标准 ESP32 板载 LED 多为高电平点亮
+  #define LED_ACTIVE_HIGH  1
+  #define LED_SLOW_MS      500
+  #define LED_FAST_MS      80
+  #define LED_IR_FLASH_MS  640UL
+
 #endif
 
 // ===== WiFi =====
