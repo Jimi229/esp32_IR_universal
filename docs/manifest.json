@@ -6,7 +6,16 @@
       "chipFamily": "ESP32-C3",
       "parts": [
         {
-          "path": "https://github.com/<你的用户名>/<仓库名>/releases/latest/download/merged-firmware.bin",
+          "path": "merged-firmware-c3.bin",
+          "offset": 0
+        }
+      ]
+    },
+    {
+      "chipFamily": "ESP32",
+      "parts": [
+        {
+          "path": "merged-firmware-esp32.bin",
           "offset": 0
         }
       ]
