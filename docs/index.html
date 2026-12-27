@@ -5,10 +5,15 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>ESP32 IR Universal 网页烧录</title>
   <script type="module" src="https://unpkg.com/esp-web-tools@10/dist/web/install-button.js?module"></script>
+  <style>
+    body { font-family: system-ui, -apple-system, sans-serif; max-width: 640px; margin: 40px auto; padding: 0 16px; }
+    code { background: #f2f2f2; padding: 2px 6px; border-radius: 4px; }
+  </style>
 </head>
 <body>
   <h1>ESP32 IR Universal 固件烧录</h1>
   <p>请使用<strong>桌面版 Chrome 或 Edge</strong>，通过 USB 连接开发板后点击按钮。</p>
+  <p>支持 <code>ESP32-C3 SuperMini</code> 与 <code>标准 ESP32</code>，页面会根据设备芯片自动选择固件。</p>
   <esp-web-install-button manifest="manifest.json">
     <span slot="unsupported">浏览器不支持 Web Serial，请换用 Chrome/Edge。</span>
   </esp-web-install-button>
